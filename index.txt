@@ -1,0 +1,248 @@
+Here are solutions to both problems in JavaScript:
+
+## Problem 1: Sum of Distinct Elements
+
+```javascript
+function sumDistinctElements(set1, set2) {
+    let sum = 0;
+    
+    // Check elements in set1 that are not in set2
+    for (let i = 0; i < set1.length; i++) {
+        let found = false;
+        for (let j = 0; j < set2.length; j++) {
+            if (set1[i] === set2[j]) {
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            sum += set1[i];
+        }
+    }
+    
+    // Check elements in set2 that are not in set1
+    for (let i = 0; i < set2.length; i++) {
+        let found = false;
+        for (let j = 0; j < set1.length; j++) {
+            if (set2[i] === set1[j]) {
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            sum += set2[i];
+        }
+    }
+    
+    return sum;
+}
+
+// Example usage
+const set1 = [3, 1, 7, 9];
+const set2 = [2, 4, 1, 9, 3];
+console.log("Sum of distinct elements:", sumDistinctElements(set1, set2)); // Output: 13
+```
+
+**Alternative optimized version using objects:**
+```javascript
+function sumDistinctElementsOptimized(set1, set2) {
+    let sum = 0;
+    const elementCount = {};
+    
+    // Count occurrences from set1
+    for (let elem of set1) {
+        elementCount[elem] = (elementCount[elem] || 0) + 1;
+    }
+    
+    // Count occurrences from set2
+    for (let elem of set2) {
+        elementCount[elem] = (elementCount[elem] || 0) + 1;
+    }
+    
+    // Sum elements that appear only once
+    for (let elem in elementCount) {
+        if (elementCount[elem] === 1) {
+            sum += parseInt(elem);
+        }
+    }
+    
+    return sum;
+}
+```
+
+## Problem 2: Dot Product and Orthogonal Vectors
+
+### Solution with Procedure (using reference parameter)
+
+```javascript
+// Procedure that calculates dot product and stores in reference parameter
+function dot_product_procedure(v1, v2, ps) {
+    ps.value = 0;
+    for (let i = 0; i < v1.length; i++) {
+        ps.value += v1[i] * v2[i];
+    }
+}
+
+// Algorithm to check orthogonal vectors using procedure
+function checkOrthogonalVectorsProcedure(vectorPairs) {
+    const results = [];
+    
+    for (let pair of vectorPairs) {
+        const v1 = pair[0];
+        const v2 = pair[1];
+        
+        // Create reference object to store result
+        const ps = { value: 0 };
+        
+        // Call procedure (pass by reference simulation)
+        dot_product_procedure(v1, v2, ps);
+        
+        // Check if vectors are orthogonal
+        results.push({
+            vectors: [v1, v2],
+            dotProduct: ps.value,
+            orthogonal: ps.value === 0
+        });
+    }
+    
+    return results;
+}
+```
+
+### Solution with Function
+
+```javascript
+// Function that returns dot product
+function dot_product_function(v1, v2) {
+    let product = 0;
+    for (let i = 0; i < v1.length; i++) {
+        product += v1[i] * v2[i];
+    }
+    return product;
+}
+
+// Algorithm to check orthogonal vectors using function
+function checkOrthogonalVectorsFunction(vectorPairs) {
+    const results = [];
+    
+    for (let pair of vectorPairs) {
+        const v1 = pair[0];
+        const v2 = pair[1];
+        
+        // Call function and get return value
+        const dotProd = dot_product_function(v1, v2);
+        
+        // Check if vectors are orthogonal
+        results.push({
+            vectors: [v1, v2],
+            dotProduct: dotProd,
+            orthogonal: dotProd === 0
+        });
+    }
+    
+    return results;
+}
+```
+
+### Complete Example with Different Parameter Types
+
+```javascript
+// Different ways to pass parameters
+
+// 1. Value parameters (default)
+function dotProductByValue(v1, v2) {
+    let result = 0;
+    for (let i = 0; i < v1.length; i++) {
+        result += v1[i] * v2[i];
+    }
+    return result;
+}
+
+// 2. Reference-like parameters (using objects)
+function dotProductByReference(v1, v2, outputObj) {
+    outputObj.result = 0;
+    for (let i = 0; i < v1.length; i++) {
+        outputObj.result += v1[i] * v2[i];
+    }
+}
+
+// 3. Rest parameters (variable number of vectors)
+function dotProductMultiple(...vectors) {
+    // This would handle dot product for multiple vectors
+    // For demonstration, we'll just do pairwise
+    const results = [];
+    for (let i = 0; i < vectors.length - 1; i += 2) {
+        let dotProd = 0;
+        for (let j = 0; j < vectors[i].length; j++) {
+            dotProd += vectors[i][j] * vectors[i + 1][j];
+        }
+        results.push(dotProd);
+    }
+    return results;
+}
+
+// Main execution
+function main() {
+    // Test vectors
+    const vectorPairs = [
+        [[1, 0], [0, 1]],     // Orthogonal
+        [[2, 3], [4, 5]],     // Not orthogonal
+        [[1, 2, 3], [4, 5, 6]], // Not orthogonal
+        [[1, -1], [1, 1]]     // Orthogonal (dot product = 0)
+    ];
+    
+    console.log("=== Using Procedure ===");
+    const results1 = checkOrthogonalVectorsProcedure(vectorPairs);
+    results1.forEach((result, index) => {
+        console.log(`Pair ${index + 1}:`, result.vectors);
+        console.log(`  Dot Product: ${result.dotProduct}`);
+        console.log(`  Orthogonal: ${result.orthogonal}`);
+    });
+    
+    console.log("\n=== Using Function ===");
+    const results2 = checkOrthogonalVectorsFunction(vectorPairs);
+    results2.forEach((result, index) => {
+        console.log(`Pair ${index + 1}:`, result.vectors);
+        console.log(`  Dot Product: ${result.dotProduct}`);
+        console.log(`  Orthogonal: ${result.orthogonal}`);
+    });
+    
+    console.log("\n=== Different Parameter Types ===");
+    // Value parameters
+    const dot1 = dotProductByValue([1, 2], [3, 4]);
+    console.log("Value parameters result:", dot1);
+    
+    // Reference-like parameters
+    const output = {};
+    dotProductByReference([1, 2], [3, 4], output);
+    console.log("Reference parameters result:", output.result);
+    
+    // Rest parameters
+    const multipleResults = dotProductMultiple([1, 2], [3, 4], [5, 6], [7, 8]);
+    console.log("Rest parameters results:", multipleResults);
+}
+
+// Run the program
+main();
+```
+
+**Key Features Demonstrated:**
+
+1. **Arrays for vectors**: All vectors are represented as arrays
+2. **Nested loops**: Used for comparisons and dot product calculations
+3. **Different parameter types**:
+   - Value parameters (default)
+   - Reference-like parameters (using objects)
+   - Rest parameters (variable arguments)
+4. **Procedure vs Function**: Shows both approaches as requested
+
+**Output Example:**
+```
+=== Using Function ===
+Pair 1: [ [ 1, 0 ], [ 0, 1 ] ]
+  Dot Product: 0
+  Orthogonal: true
+Pair 2: [ [ 2, 3 ], [ 4, 5 ] ]
+  Dot Product: 23
+  Orthogonal: false
+```
